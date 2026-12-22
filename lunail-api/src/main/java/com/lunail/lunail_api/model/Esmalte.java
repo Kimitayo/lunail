@@ -19,7 +19,7 @@ public class Esmalte {
     @ManyToOne
     @JoinColumn(name = "marca_id",  nullable = false)
     private Marca marca;
-    @Column()
+    @Column(nullable = true)
     private BigDecimal preco;
     @Column(nullable = false)
     private LocalDate dataAquisicao;
