@@ -1,1 +1,71 @@
-lunail-api/src/main/resources/application.properties
+# ============================
+# Credenciais e configurações
+# ============================
+.env
+.env.*
+!.env.example
+application.properties
+application-local.properties
+application-dev.properties
+application-prod.properties
+application-secret.properties
+application-local.yml
+application-dev.yml
+application-prod.yml
+application-secret.yml
+secrets/
+credentials.json
+
+# ============================
+# Certificados e chaves privadas
+# ============================
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# ============================
+# Banco de dados e backups
+# ============================
+*.dump
+*.backup
+*.bak
+backups/
+dumps/
+
+# ============================
+# Logs
+# ============================
+*.log
+logs/
+
+# ============================
+# Java e Maven
+# ============================
+target/
+*.class
+*.war
+
+# ============================
+# IntelliJ e VS Code
+# ============================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# ============================
+# Sistema operacional
+# ============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================
+# Fotos e arquivos das usuárias
+# ============================
+uploads/
+storage/
