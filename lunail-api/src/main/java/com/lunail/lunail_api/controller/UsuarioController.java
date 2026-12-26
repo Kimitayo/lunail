@@ -9,9 +9,14 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Responsável pelos endpoints de cadastro
+ * e autenticação das usuárias do Lunail.
+ */
 @RestController
 @RequestMapping("/usuarios")
 @Tag(
@@ -27,7 +32,10 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    // Cadastro de uma nova usuária
+    // =====================================================
+    // CADASTRO DE USUÁRIA
+    // =====================================================
+
     @Operation(
             summary = "Cadastrar usuário",
             description = "Realiza o cadastro de uma nova conta no Lunail."
@@ -50,7 +58,8 @@ public class UsuarioController {
     })
     @PostMapping("/cadastrar")
     @ResponseStatus(HttpStatus.CREATED)
-    public Usuario cadastrar(@RequestBody CadastroDTO dto) {
+    public Usuario cadastrar(@Valid @RequestBody CadastroDTO dto) {
+
         return usuarioService.cadastrar(
                 dto.getNomeCompleto(),
                 dto.getEmail(),
@@ -59,7 +68,10 @@ public class UsuarioController {
         );
     }
 
-    // Login da usuária
+    // =====================================================
+    // LOGIN DA USUÁRIA
+    // =====================================================
+
     @Operation(
             summary = "Realizar login",
             description = "Verifica as credenciais de acesso ao Lunail."
@@ -81,7 +93,8 @@ public class UsuarioController {
             )
     })
     @PostMapping("/login")
-    public Usuario login(@RequestBody LoginDTO dto) {
+    public Usuario login(@Valid @RequestBody LoginDTO dto) {
+
         return usuarioService.login(
                 dto.getEmail(),
                 dto.getSenha()
