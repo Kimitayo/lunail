@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +33,10 @@ public class MarcaController {
         this.marcaService = marcaService;
     }
 
-    // Cadastro de marca
+    // =====================================================
+    // CADASTRO DE MARCA
+    // =====================================================
+
     @Operation(
             summary = "Cadastrar marca",
             description = "Cadastra uma marca de esmaltes do tipo ARTESANAL ou INDUSTRIAL."
@@ -50,14 +54,18 @@ public class MarcaController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Marca cadastrar(@RequestBody MarcaDTO dto) {
+    public Marca cadastrar(@Valid @RequestBody MarcaDTO dto) {
+
         return marcaService.cadastrar(
                 dto.getNome(),
                 dto.getTipo()
         );
     }
 
-    // Listagem de marcas
+    // =====================================================
+    // LISTAGEM DE MARCAS
+    // =====================================================
+
     @Operation(
             summary = "Listar marcas",
             description = "Retorna todas as marcas de esmaltes cadastradas."
