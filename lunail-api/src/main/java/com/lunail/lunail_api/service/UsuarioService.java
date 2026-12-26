@@ -1,63 +1,103 @@
 package com.lunail.lunail_api.service;
 
+import com.lunail.lunail_api.exception.CredenciaisInvalidasException;
+import com.lunail.lunail_api.exception.DadosInvalidosException;
+import com.lunail.lunail_api.exception.EmailJaCadastradoException;
 import com.lunail.lunail_api.model.Usuario;
 import com.lunail.lunail_api.repository.UsuarioRepository;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
+/**
+ * Responsável pelas regras de negócio relacionadas
+ * ao cadastro e ao login das usuárias.
+ */
 @Service
 public class UsuarioService {
-    private final UsuarioRepository usuarioRepository; // no service conecto ao repository
 
-    // construtor
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(); // pra criptografar a senha antes de salvar
+    // Comunicação com o banco de dados
+    private final UsuarioRepository usuarioRepository;
 
+    // Responsável por gerar e verificar o hash das senhas
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+    // Injeção de dependência pelo construtor
     public UsuarioService(UsuarioRepository usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
     }
 
-    // metodos
-    // cadastrar
-    public Usuario cadastrar(String nomeCompleto, String email, String senha, String confirmarSenha) {
-        // 1. verifica se email já existe
-        // 2. se existe -> lança erro
-        // 3. se não existe, aceita email, compara as senhas -> cria e salva
-        // 4. guarda data de cadastro
-        // verificar senhas
-        if (!senha.equals(confirmarSenha)) {
-            throw new RuntimeException("As senhas não coincidem");
+    /**
+     * Realiza o cadastro de uma nova usuária.
+     */
+    public Usuario cadastrar(String nomeCompleto,
+                             String email,
+                             String senha,
+                             String confirmarSenha) {
+
+        // Verifica se os campos obrigatórios foram preenchidos
+        if (nomeCompleto == null || nomeCompleto.isBlank() ||
+                email == null || email.isBlank() ||
+                senha == null || senha.isBlank() ||
+                confirmarSenha == null || confirmarSenha.isBlank()) {
+
+            throw new DadosInvalidosException(
+                    "Preencha todos os campos obrigatórios."
+            );
         }
 
-        // verificar se email já existe
-        Optional<Usuario> optional = usuarioRepository.findByEmail(email);
-        if (optional.isPresent()) {
-            throw new RuntimeException("Este e-mail já existe");
-        } else {
-            Usuario novoUsuario = new Usuario(nomeCompleto, email, encoder.encode(senha));
-            return usuarioRepository.save(novoUsuario); // salva no banco de dados e retorna
+        // Verifica se as senhas coincidem
+        if (!senha.equals(confirmarSenha)) {
+            throw new DadosInvalidosException(
+                    "As senhas não coincidem."
+            );
         }
+
+        // Remove espaços desnecessários
+        nomeCompleto = nomeCompleto.trim();
+        email = email.trim();
+
+        // Verifica se o e-mail já está cadastrado
+        if (usuarioRepository.findByEmail(email).isPresent()) {
+            throw new EmailJaCadastradoException();
+        }
+
+        // Cria a usuária com o hash da senha
+        Usuario novoUsuario = new Usuario(
+                nomeCompleto,
+                email,
+                encoder.encode(senha)
+        );
+
+        // Salva e retorna a usuária cadastrada
+        return usuarioRepository.save(novoUsuario);
     }
 
-    // login
+    /**
+     * Verifica as credenciais informadas durante o login.
+     */
     public Usuario login(String email, String senha) {
-        // 1. busca usuario pelo email
-        // 2. se não existe -> lança erro
-        // 3. se existe -> verifica senha
-        // 4. se senha errada -> lança erro
-        // 5. se tudo certo -> retorna usuário
 
-        Optional<Usuario> optional = usuarioRepository.findByEmail(email);
-        if (optional.isEmpty()) { // email nao existe
-            throw new RuntimeException("Email ou senha incorretos");
-        } else {
-            Usuario usuario = optional.get(); // se tem algo, pega o que tem dentro
-            if (!encoder.matches(senha, usuario.getSenha())) { // senha diferente do getSenha()
-                throw new RuntimeException("Email ou senha incorretos");
-            } else {
-                return usuario;
-            }
+        // Verifica o preenchimento dos campos obrigatórios
+        if (email == null || email.isBlank() ||
+                senha == null || senha.isBlank()) {
+
+            throw new DadosInvalidosException(
+                    "Informe o e-mail e a senha."
+            );
         }
+
+        // Busca a usuária pelo e-mail
+        // Caso não exista, lança uma exceção
+        Usuario usuario = usuarioRepository.findByEmail(email.trim())
+                .orElseThrow(CredenciaisInvalidasException::new);
+
+        // Compara a senha informada com o hash armazenado
+        if (!encoder.matches(senha, usuario.getSenha())) {
+            throw new CredenciaisInvalidasException();
+        }
+
+        // Retorna a usuária autenticada
+        return usuario;
     }
 }
