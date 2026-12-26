@@ -3,11 +3,14 @@ package com.lunail.lunail_api.exception;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -17,6 +20,55 @@ import java.util.Map;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    // =====================================================
+    // ERROS DE VALIDAÇÃO DOS DTOs
+    // =====================================================
+
+    /**
+     * Captura os erros gerados pelas anotações de validação
+     * dos DTOs e identifica os campos inválidos.
+     * HTTP 400 - Bad Request
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> tratarValidacao(
+            MethodArgumentNotValidException ex) {
+
+        // Armazena o nome de cada campo e sua mensagem de erro
+        Map<String, String> campos = new LinkedHashMap<>();
+
+        // Percorre os erros encontrados durante a validação
+        for (FieldError erro : ex.getBindingResult().getFieldErrors()) {
+
+            String campo = erro.getField();
+            String mensagem = erro.getDefaultMessage();
+
+            // Prioriza mensagens de preenchimento obrigatório
+            if ("NotBlank".equals(erro.getCode())
+                    || "NotNull".equals(erro.getCode())) {
+
+                campos.put(campo, mensagem);
+
+            } else {
+
+                // Evita sobrescrever uma mensagem já registrada
+                campos.putIfAbsent(campo, mensagem);
+            }
+        }
+
+        // Monta a resposta com os campos inválidos
+        Map<String, Object> resposta = new LinkedHashMap<>();
+
+        resposta.put("dataHora", LocalDateTime.now());
+        resposta.put("status", HttpStatus.BAD_REQUEST.value());
+        resposta.put("erro", HttpStatus.BAD_REQUEST.getReasonPhrase());
+        resposta.put("mensagem", "Verifique os campos informados.");
+        resposta.put("campos", campos);
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(resposta);
+    }
 
     // =====================================================
     // EXCEÇÕES PERSONALIZADAS
@@ -90,15 +142,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> tratarIntegridadeBanco(
             DataIntegrityViolationException ex) {
 
-        // Percorre as causas da exceção até encontrar
-        // o erro original retornado pelo banco de dados
         Throwable causa = ex;
 
+        // Percorre as causas da exceção até encontrar
+        // o erro original retornado pelo banco de dados
         while (causa != null) {
 
             if (causa instanceof SQLException sqlException) {
 
-                // Obtém o código de erro SQL
                 String codigoErro = sqlException.getSQLState();
 
                 // Violação de restrição UNIQUE
@@ -121,11 +172,10 @@ public class GlobalExceptionHandler {
                 }
             }
 
-            // Avança para a próxima causa da exceção
             causa = causa.getCause();
         }
 
-        // Retorno para erros de integridade não identificados
+        // Erros de integridade não identificados
         return criarRespostaErro(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "Não foi possível concluir a operação no banco de dados."
@@ -143,13 +193,15 @@ public class GlobalExceptionHandler {
     private ResponseEntity<Map<String, Object>> criarRespostaErro(
             HttpStatus status, String mensagem) {
 
-        Map<String, Object> resposta = Map.of(
-                "dataHora", LocalDateTime.now(),
-                "status", status.value(),
-                "erro", status.getReasonPhrase(),
-                "mensagem", mensagem
-        );
+        Map<String, Object> resposta = new LinkedHashMap<>();
 
-        return ResponseEntity.status(status).body(resposta);
+        resposta.put("dataHora", LocalDateTime.now());
+        resposta.put("status", status.value());
+        resposta.put("erro", status.getReasonPhrase());
+        resposta.put("mensagem", mensagem);
+
+        return ResponseEntity
+                .status(status)
+                .body(resposta);
     }
 }
