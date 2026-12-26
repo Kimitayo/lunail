@@ -1,6 +1,7 @@
 package com.lunail.lunail_api.controller;
 
 import com.lunail.lunail_api.dto.MarcaDTO;
+import com.lunail.lunail_api.dto.resposta.MarcaResposta;
 import com.lunail.lunail_api.model.Marca;
 import com.lunail.lunail_api.service.MarcaService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,12 +55,17 @@ public class MarcaController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Marca cadastrar(@Valid @RequestBody MarcaDTO dto) {
+    public MarcaResposta cadastrar(
+            @Valid @RequestBody MarcaDTO dto) {
 
-        return marcaService.cadastrar(
+        // Realiza o cadastro da marca
+        Marca marca = marcaService.cadastrar(
                 dto.getNome(),
                 dto.getTipo()
         );
+
+        // Converte a entidade em DTO de resposta
+        return MarcaResposta.de(marca);
     }
 
     // =====================================================
@@ -75,7 +81,12 @@ public class MarcaController {
             description = "Marcas consultadas com sucesso"
     )
     @GetMapping
-    public List<Marca> listar() {
-        return marcaService.listar();
+    public List<MarcaResposta> listar() {
+
+        // Converte cada entidade da lista em um DTO de resposta
+        return marcaService.listar()
+                .stream()
+                .map(MarcaResposta::de)
+                .toList();
     }
 }

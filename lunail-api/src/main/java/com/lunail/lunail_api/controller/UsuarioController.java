@@ -2,6 +2,7 @@ package com.lunail.lunail_api.controller;
 
 import com.lunail.lunail_api.dto.CadastroDTO;
 import com.lunail.lunail_api.dto.LoginDTO;
+import com.lunail.lunail_api.dto.resposta.UsuarioResposta;
 import com.lunail.lunail_api.model.Usuario;
 import com.lunail.lunail_api.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -58,14 +59,19 @@ public class UsuarioController {
     })
     @PostMapping("/cadastrar")
     @ResponseStatus(HttpStatus.CREATED)
-    public Usuario cadastrar(@Valid @RequestBody CadastroDTO dto) {
+    public UsuarioResposta cadastrar(
+            @Valid @RequestBody CadastroDTO dto) {
 
-        return usuarioService.cadastrar(
+        // Realiza o cadastro da usuária
+        Usuario usuario = usuarioService.cadastrar(
                 dto.getNomeCompleto(),
                 dto.getEmail(),
                 dto.getSenha(),
                 dto.getConfirmarSenha()
         );
+
+        // Converte a entidade em DTO de resposta
+        return UsuarioResposta.de(usuario);
     }
 
     // =====================================================
@@ -93,11 +99,16 @@ public class UsuarioController {
             )
     })
     @PostMapping("/login")
-    public Usuario login(@Valid @RequestBody LoginDTO dto) {
+    public UsuarioResposta login(
+            @Valid @RequestBody LoginDTO dto) {
 
-        return usuarioService.login(
+        // Verifica as credenciais da usuária
+        Usuario usuario = usuarioService.login(
                 dto.getEmail(),
                 dto.getSenha()
         );
+
+        // Converte a entidade em DTO de resposta
+        return UsuarioResposta.de(usuario);
     }
 }

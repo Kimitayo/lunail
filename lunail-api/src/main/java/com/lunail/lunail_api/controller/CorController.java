@@ -1,6 +1,7 @@
 package com.lunail.lunail_api.controller;
 
 import com.lunail.lunail_api.dto.CorDTO;
+import com.lunail.lunail_api.dto.resposta.CorResposta;
 import com.lunail.lunail_api.model.Cor;
 import com.lunail.lunail_api.service.CorService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,12 +55,17 @@ public class CorController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Cor cadastrar(@Valid @RequestBody CorDTO dto) {
+    public CorResposta cadastrar(
+            @Valid @RequestBody CorDTO dto) {
 
-        return corService.cadastrar(
+        // Realiza o cadastro da cor
+        Cor cor = corService.cadastrar(
                 dto.getNomeCor(),
                 dto.getHexadecimal()
         );
+
+        // Converte a entidade em DTO de resposta
+        return CorResposta.de(cor);
     }
 
     // =====================================================
@@ -75,7 +81,12 @@ public class CorController {
             description = "Cores consultadas com sucesso"
     )
     @GetMapping
-    public List<Cor> listar() {
-        return corService.listar();
+    public List<CorResposta> listar() {
+
+        // Converte cada entidade da lista em um DTO de resposta
+        return corService.listar()
+                .stream()
+                .map(CorResposta::de)
+                .toList();
     }
 }

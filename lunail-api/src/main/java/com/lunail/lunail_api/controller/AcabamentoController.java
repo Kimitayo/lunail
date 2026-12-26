@@ -1,6 +1,7 @@
 package com.lunail.lunail_api.controller;
 
 import com.lunail.lunail_api.dto.AcabamentoDTO;
+import com.lunail.lunail_api.dto.resposta.AcabamentoResposta;
 import com.lunail.lunail_api.model.Acabamento;
 import com.lunail.lunail_api.service.AcabamentoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -55,12 +56,17 @@ public class AcabamentoController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Acabamento cadastrar(@Valid @RequestBody AcabamentoDTO dto) {
+    public AcabamentoResposta cadastrar(
+            @Valid @RequestBody AcabamentoDTO dto) {
 
-        return acabamentoService.cadastrar(
+        // Realiza o cadastro do acabamento
+        Acabamento acabamento = acabamentoService.cadastrar(
                 dto.getNomeAcabamento(),
                 dto.getDescricao()
         );
+
+        // Converte a entidade em DTO de resposta
+        return AcabamentoResposta.de(acabamento);
     }
 
     // =====================================================
@@ -76,7 +82,12 @@ public class AcabamentoController {
             description = "Acabamentos consultados com sucesso"
     )
     @GetMapping
-    public List<Acabamento> listar() {
-        return acabamentoService.listar();
+    public List<AcabamentoResposta> listar() {
+
+        // Converte cada entidade da lista em um DTO de resposta
+        return acabamentoService.listar()
+                .stream()
+                .map(AcabamentoResposta::de)
+                .toList();
     }
 }

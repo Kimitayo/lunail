@@ -1,6 +1,7 @@
 package com.lunail.lunail_api.controller;
 
 import com.lunail.lunail_api.dto.EsmalteDTO;
+import com.lunail.lunail_api.dto.resposta.EsmalteResposta;
 import com.lunail.lunail_api.model.Esmalte;
 import com.lunail.lunail_api.service.EsmalteService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -60,9 +61,11 @@ public class EsmalteController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Esmalte cadastrar(@Valid @RequestBody EsmalteDTO dto) {
+    public EsmalteResposta cadastrar(
+            @Valid @RequestBody EsmalteDTO dto) {
 
-        return esmalteService.cadastrar(
+        // Realiza o cadastro do esmalte
+        Esmalte esmalte = esmalteService.cadastrar(
                 dto.getNome(),
                 dto.getMarcaId(),
                 dto.getDataAquisicao(),
@@ -71,6 +74,9 @@ public class EsmalteController {
                 dto.getNivelEsmalte(),
                 dto.getUsuarioId()
         );
+
+        // Converte a entidade em DTO de resposta
+        return EsmalteResposta.de(esmalte);
     }
 
     // =====================================================
@@ -98,10 +104,14 @@ public class EsmalteController {
             )
     })
     @GetMapping("/{usuarioId}")
-    public List<Esmalte> listarColecao(
+    public List<EsmalteResposta> listarColecao(
             @PathVariable String usuarioId) {
 
-        return esmalteService.listarColecao(usuarioId);
+        // Converte a coleção em uma lista de DTOs
+        return esmalteService.listarColecao(usuarioId)
+                .stream()
+                .map(EsmalteResposta::de)
+                .toList();
     }
 
     // =====================================================
@@ -129,10 +139,14 @@ public class EsmalteController {
             )
     })
     @GetMapping("/{usuarioId}/favoritos")
-    public List<Esmalte> listarFavoritos(
+    public List<EsmalteResposta> listarFavoritos(
             @PathVariable String usuarioId) {
 
-        return esmalteService.listarFavoritos(usuarioId);
+        // Converte os favoritos em uma lista de DTOs
+        return esmalteService.listarFavoritos(usuarioId)
+                .stream()
+                .map(EsmalteResposta::de)
+                .toList();
     }
 
     // =====================================================
@@ -155,9 +169,14 @@ public class EsmalteController {
             )
     })
     @PatchMapping("/{id}/favoritar")
-    public Esmalte favoritar(@PathVariable String id) {
+    public EsmalteResposta favoritar(
+            @PathVariable String id) {
 
-        return esmalteService.favoritar(id);
+        // Atualiza o estado de favorito
+        Esmalte esmalte = esmalteService.favoritar(id);
+
+        // Retorna os dados atualizados do esmalte
+        return EsmalteResposta.de(esmalte);
     }
 
     // =====================================================
@@ -186,11 +205,15 @@ public class EsmalteController {
             )
     })
     @GetMapping("/{usuarioId}/buscar")
-    public List<Esmalte> buscarPorNome(
+    public List<EsmalteResposta> buscarPorNome(
             @PathVariable String usuarioId,
             @RequestParam String nome) {
 
-        return esmalteService.buscarPorNome(usuarioId, nome);
+        // Converte os resultados da pesquisa em DTOs
+        return esmalteService.buscarPorNome(usuarioId, nome)
+                .stream()
+                .map(EsmalteResposta::de)
+                .toList();
     }
 
     // =====================================================
@@ -219,10 +242,14 @@ public class EsmalteController {
             )
     })
     @GetMapping("/{usuarioId}/filtrar/cor/{corId}")
-    public List<Esmalte> filtrarPorCor(
+    public List<EsmalteResposta> filtrarPorCor(
             @PathVariable String usuarioId,
             @PathVariable String corId) {
 
-        return esmalteService.filtrarPorCor(usuarioId, corId);
+        // Converte os resultados do filtro em DTOs
+        return esmalteService.filtrarPorCor(usuarioId, corId)
+                .stream()
+                .map(EsmalteResposta::de)
+                .toList();
     }
 }
