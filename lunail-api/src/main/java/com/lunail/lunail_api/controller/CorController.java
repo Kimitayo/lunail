@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +33,10 @@ public class CorController {
         this.corService = corService;
     }
 
-    // Cadastro de cor
+    // =====================================================
+    // CADASTRO DE COR
+    // =====================================================
+
     @Operation(
             summary = "Cadastrar cor",
             description = "Cadastra uma cor com nome e código hexadecimal no formato #RRGGBB."
@@ -50,14 +54,18 @@ public class CorController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Cor cadastrar(@RequestBody CorDTO dto) {
+    public Cor cadastrar(@Valid @RequestBody CorDTO dto) {
+
         return corService.cadastrar(
                 dto.getNomeCor(),
                 dto.getHexadecimal()
         );
     }
 
-    // Listagem de cores
+    // =====================================================
+    // LISTAGEM DE CORES
+    // =====================================================
+
     @Operation(
             summary = "Listar cores",
             description = "Retorna todas as cores cadastradas no sistema."

@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +33,10 @@ public class AcabamentoController {
         this.acabamentoService = acabamentoService;
     }
 
-    // Cadastro de acabamento
+    // =====================================================
+    // CADASTRO DE ACABAMENTO
+    // =====================================================
+
     @Operation(
             summary = "Cadastrar acabamento",
             description = "Cadastra um acabamento com nome obrigatório de até "
@@ -51,14 +55,18 @@ public class AcabamentoController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Acabamento cadastrar(@RequestBody AcabamentoDTO dto) {
+    public Acabamento cadastrar(@Valid @RequestBody AcabamentoDTO dto) {
+
         return acabamentoService.cadastrar(
                 dto.getNomeAcabamento(),
                 dto.getDescricao()
         );
     }
 
-    // Listagem de acabamentos
+    // =====================================================
+    // LISTAGEM DE ACABAMENTOS
+    // =====================================================
+
     @Operation(
             summary = "Listar acabamentos",
             description = "Retorna todos os acabamentos cadastrados no sistema."

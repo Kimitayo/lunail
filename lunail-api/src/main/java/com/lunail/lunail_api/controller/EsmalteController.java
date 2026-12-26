@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -59,7 +60,8 @@ public class EsmalteController {
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Esmalte cadastrar(@RequestBody EsmalteDTO dto) {
+    public Esmalte cadastrar(@Valid @RequestBody EsmalteDTO dto) {
+
         return esmalteService.cadastrar(
                 dto.getNome(),
                 dto.getMarcaId(),
@@ -154,6 +156,7 @@ public class EsmalteController {
     })
     @PatchMapping("/{id}/favoritar")
     public Esmalte favoritar(@PathVariable String id) {
+
         return esmalteService.favoritar(id);
     }
 
