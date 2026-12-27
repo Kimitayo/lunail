@@ -97,6 +97,23 @@
 			<artifactId>postgresql</artifactId>
 			<scope>test</scope>
 		</dependency>
+
+		<!-- ===================================================== -->
+		<!-- AUTENTICAÇÃO E SEGURANÇA JWT                           -->
+		<!-- ===================================================== -->
+
+		<!-- Suporte à autenticação e validação de tokens JWT -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+		</dependency>
+
+		<!-- Utilitários para testes de segurança e autenticação -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-test</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
